@@ -1,8 +1,40 @@
 package com.shopora.payment.api;
-import jakarta.validation.Valid; import jakarta.validation.constraints.*; import org.springframework.http.HttpStatus; import org.springframework.web.bind.annotation.*; import java.math.BigDecimal; import java.util.*;
-@RestController @RequestMapping("/api/payments") public class PaymentController {
- @PostMapping @ResponseStatus(HttpStatus.CREATED) public PaymentResponse create(@Valid @RequestBody PaymentRequest req){return new PaymentResponse(UUID.randomUUID().toString(),req.orderId(),"PENDING","MOCK_GATEWAY","Sandbox placeholder only: integrate gateway token and verified callback/webhook.");}
- @GetMapping("/{paymentId}") public Map<String,String> status(@PathVariable String paymentId){return Map.of("paymentId",paymentId,"status","NOT_IMPLEMENTED","message","Add payment persistence and gateway status lookup.");}
- public record PaymentRequest(@NotBlank String orderId,@NotNull @DecimalMin("0.01") BigDecimal amount,@NotBlank String currency,@NotBlank String paymentMethodToken){}
- public record PaymentResponse(String paymentId,String orderId,String status,String provider,String message){}
+
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+import com.shopora.payment.dto.PaymentRequest;
+import com.shopora.payment.dto.PaymentResponse;
+import com.shopora.payment.service.PaymentService;
+
+@RestController
+@RequestMapping("/api/payments")
+@CrossOrigin(origins = "*")
+public class PaymentController {
+    private final PaymentService paymentService;
+
+    public PaymentController(PaymentService paymentService) {
+        this.paymentService = paymentService;
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public PaymentResponse create(@Valid @RequestBody PaymentRequest request) {
+        return paymentService.createPayment(request);
+    }
+
+    @GetMapping("/{id}")
+    public PaymentResponse status(@PathVariable String id) {
+        return paymentService.getPayment(id);
+    }
+
+    @GetMapping
+    public PaymentResponse byOrder(@RequestParam String orderId) {
+        return paymentService.getPaymentByOrder(orderId);
+    }
+
+    @PatchMapping("/{id}/status")
+    public PaymentResponse updateStatus(@PathVariable String id, @RequestParam String status) {
+        return paymentService.updateStatus(id, status);
+    }
 }
