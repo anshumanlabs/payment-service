@@ -1,10 +1,10 @@
 package com.shopora.payment.dto;
 
-import java.math.BigDecimal;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 public record PaymentRequest(
-    String orderId,
-    BigDecimal amount,
-    String currency,
-    String paymentMethodToken,
-    String provider) {}
+        @NotBlank String orderId,
+        @NotBlank @Size(max = 512) String paymentMethodToken,
+        String provider) {
+}
