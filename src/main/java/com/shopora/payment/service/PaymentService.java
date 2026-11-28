@@ -52,7 +52,7 @@ public class PaymentService {
 
     if (order == null || order.amount() == null || order.amount().signum() <= 0) {
       throw new ResponseStatusException(
-          HttpStatus.UNPROCESSABLE_ENTITY,
+          HttpStatus.UNPROCESSABLE_CONTENT,
           "Order has an invalid payment amount");
     }
 
